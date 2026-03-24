@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綠建築空調節能計算書 - 中經院範本</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/suneditor@2.46.3/dist/css/suneditor.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@2.46.3/dist/suneditor.min.js"></script>
+
+    <!-- 引入 PDF.js 用於前端解析 PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+
+    <style>
+        :root {
+            --grid-font-family: "Microsoft JhengHei";
+            --grid-font-size: 12px;
+            --grid-font-color: #000000;
+            --grid-font-weight: normal;
+            --grid-font-style: normal;
+        }
+
+        body {
+            background-color: #e9ecef;
+            font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        
+        /* 頂部工具列 */
+        .toolbar {
+            position: sticky;
+            top: 0;
+            background: #212529;
+            padding: 15px 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        /* ================= 列印與 A4 頁面核心設定 ================= */
+        @page { size: A4; margin: 0mm !important; }
+
+        .a4-page {
+            width: 210mm;
+            height: 296.5mm; 
+            margin: 20px auto;
+            background: #fff;
+            padding: 20mm; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .page-content-area { height: 100%; overflow: hidden; }
+
+        .page-footer {
+            position: absolute;
+            bottom: 5mm; 
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* 編輯區容器 */
+        .editor-container {
+            width: 210mm;
+            margin: 20px auto;
+            background: #fff;
+            padding: 20mm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+        }
+
+        /* --- 封面專用樣式 --- */
+        .cover-page input.title-input {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            border: 1px dashed #ccc;
+            background: transparent;
+            padding: 5px;
+            display: block;
+            width: 100%;
+        }
+        .cover-page input.title-input:focus { border: 1px solid #0d6efd; outline: none; }
+        
+        .year-input {
+            width: 60px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-align: center;
+            border: 1px dashed #999;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .year-input:focus { border: 1px solid #0d6efd; background: #fff; outline: none; }
+
+        .signature-table td {
+            vertical-align: middle;
+            border: 2px solid #000 !important;
+            font-size: 1.1rem;
+            font-weight: bold;
+            word-wrap: break-word;
+        }
+
+        /* --- 空調總表專用樣式 --- */
+        .summary-table {
+            width: 100%;
+            border: 2px solid #000080 !important;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+        .summary-table th, .summary-table td {
+            border: 1px solid #000;
+            padding: 4px 6px;
+            vertical-align: middle;
+            line-height: 1.4;
+        }
+        .val-input {
+            color: red;
+            border: none;
+            border-bottom: 1px dashed #ccc;
+            background: transparent;
+            width: 50px;
+            text-align: center;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+        }
+        .val-input:focus { outline: none; border-bottom: 1px solid blue; }
+        .val-input.text-dark { color: black; }
+        .val-input.w-lg { width: 300px; text-align: left; padding-left: 10px; }
+        .val-input-sm { width: 40px; }
+
+        /* --- 目錄專用樣式 --- */
+        .toc-item {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .toc-item .dots {
+            flex-grow: 1;
+            border-bottom: 2px dotted #000;
+            margin: 0 10px;
+            position: relative;
+            top: -6px;
+        }
+
+        /* --- 內頁標題樣式 --- */
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 10px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+        .section-title:first-child { margin-top: 0; }
+
+        .page-content-area img { max-width: 100%; max-height: 800px; object-fit: contain; }
+
+        /* ================= 圖片網格專用樣式 (同步 v7 獨立版) ================= */
+        .image-grid-controls {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: fit-content;
+            max-width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .image-grid-controls .control-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin: 0;
+        }
+
+        .image-grid-controls .control-row:last-child { 
+            border-bottom: none; 
+            padding-bottom: 0; 
+        }
+
+        .image-grid-controls .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .image-grid-controls input[type="number"] {
+            width: 50px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .image-grid-controls select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .image-grid-controls input[type="color"] {
+            padding: 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+        }
+
+        .image-grid-controls button {
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #007bff; /* 預設藍色 (新增圖片) */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .image-grid-controls button:hover { background-color: #0056b3; }
+        .image-grid-controls button.apply-btn { background-color: #6610f2; font-weight: bold; } /* 紫色 */
+        .image-grid-controls button.folder-btn { background-color: #28a745; } /* 綠色 */
+        .image-grid-controls button.folder-btn:hover { background-color: #218838; }
+
+        .image-grid-page {
+            width: 210mm; height: 296.5mm; background-color: white; box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            display: grid; padding: 15mm 15mm 20mm 15mm; box-sizing: border-box; position: relative; overflow: hidden; margin: 20px auto; page-break-after: always;
+        }
+        .cell { border: 1px solid #ddd; display: flex; flex-direction: column; justify-content: space-between; align-items: center; position: relative; padding: 10px; box-sizing: border-box; overflow: hidden; background: white; }
+        .img-container { flex: 1; width: 100%; min-height: 0; margin-bottom: 5px; position: relative; overflow: hidden; cursor: move; border: 1px dashed #eee; display: flex; justify-content: center; align-items: center; }
+        .img-container img { position: absolute; user-select: none; -webkit-user-drag: none; max-width: none; transform-origin: center center; }
+        .text-grid { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(2, 1fr); border: 1px solid #000; z-index: 5; }
+        .text-grid input { width: 100%; height: 32px; border: 1px solid #000; margin: -0.5px; padding: 2px 8px; box-sizing: border-box; text-align: center; outline: none; font-family: var(--grid-font-family); font-size: var(--grid-font-size); color: var(--grid-font-color); font-weight: var(--grid-font-weight); font-style: var(--grid-font-style); }
+        .span-2 { grid-column: span 2; } .span-4 { grid-column: span 4; } .align-left { text-align: left !important; }
+        .cell-actions { position: absolute; top: 5px; right: 5px; display: none; flex-direction: column; gap: 5px; background: rgba(255,255,255,0.95); padding: 8px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 100; }
+        .cell:hover .cell-actions { display: flex; }
+        .zoom-control { display: flex; align-items: center; gap: 5px; font-size: 12px; margin-bottom: 5px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .cell-add-btn { background-color: #f8f9fa; color: #adb5bd; border: 2px dashed #dee2e6; width: 90%; height: 80%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+
+        /* --- 預覽與列印模式 --- */
+        #preview-section { display: none; }
+        #preview-section .no-print { display: none !important; }
+        #preview-section .sig-wrapper { border: none !important; resize: none !important; }
+        
+        @media print {
+            body { background-color: #fff; }
+            .toolbar { display: none !important; }
+            #edit-section { display: none !important; }
+            #preview-section { display: block !important; }
+            .a4-page, .image-grid-page { margin: 0; box-shadow: none; border: none; page-break-after: always; }
+            .cell { border: 1px solid #000; }
+            .img-container { border: none; }
+            .text-grid input { border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar text-center">
+        <div class="container">
+            <button class="btn btn-light mx-1" onclick="document.getElementById('importFile').click()">📂 匯入資料</button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+            <button class="btn btn-success mx-1" onclick="exportData()">💾 匯出資料</button>
+            <button class="btn btn-warning mx-1" id="previewBtn" onclick="togglePreview()">👁️ 預覽 / 自動排版</button>
+            <button class="btn btn-info mx-1" onclick="window.print()">🖨️ 列印 / 存成PDF</button>
+            <div class="mt-2">
+                <span class="text-danger fw-bold fs-5 bg-white px-2 py-1 rounded">※ 列印時請務必將「邊界」設為「無」，「縮放比例」設為「預設(100%)」！</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-section">
+        
+        <!-- 封面 -->
+        <div class="a4-page cover-page" id="cover-page-data">
+            <div style="margin-top: 80px;">
+                <input type="text" id="coverTitle1" class="form-control title-input mb-3" value="財團法人中華經研究院">
+                <input type="text" id="coverTitle2" class="form-control title-input mb-5" value="興建院舍大樓統包工程">
+                <div class="text-center fw-bold mb-5" style="margin-top: 80px; letter-spacing: 5px; font-size: 2.5rem;">綠建築空調節能計算書</div>
+            </div>
+
+            <div class="mx-auto" style="max-width: 800px; margin-top: 120px;">
+                <div class="mb-4 fs-5 fw-bold d-flex align-items-center">
+                    <span class="me-2">建築分類：</span>
+                    <select id="buildingType" class="form-select w-auto border-0 fs-5 fw-bold d-inline-block" style="border-bottom: 1px solid #000 !important; border-radius: 0;">
+                        <option value="BC 類" selected>BC 類</option>
+                        <option value="住宅類">住宅類</option>
+                        <option value="辦公類">辦公類</option>
+                        <option value="商業類">商業類</option>
+                    </select>
+                </div>
+                
+                <div class="mb-4 fs-5 fw-bold">
+                    空調系統節能評估法：<br>
+                    <div class="mt-2">
+                        <label class="me-4"><input type="checkbox" id="cbHdc" class="form-check-input border-dark"> HDC 法</label>
+                        <label><input type="checkbox" id="cbCalc" class="form-check-input border-dark" checked> 空調系統節能計算書</label>
+                    </div>
+                </div>
+
+                <div class="mb-5 fs-5 fw-bold">
+                    <div class="mt-2 d-flex align-items-center">
+                        <label class="me-4 d-flex align-items-center">
+                            <input type="checkbox" id="cbCert" class="form-check-input border-dark me-2" checked> 
+                            <input type="text" id="yearCert" class="year-input me-1" value="2023"> 修正函版綠建築候選證書
+                        </label>
+                        <label class="d-flex align-items-center">
+                            <input type="checkbox" id="cbMark" class="form-check-input border-dark me-2"> 
+                            <input type="text" id="yearMark" class="year-input me-1" value="2023"> 修正函版綠建築標章
+                        </label>
+                    </div>
+                </div>
+
+                <table class="table table-bordered signature-table text-center mt-5" style="table-layout: fixed;">
+                    <tr>
+                        <td rowspan="3" style="width: 6%;">簽<br>證<br>欄<br>位</td>
+                        <td style="width: 18%;">執業機構<br>名稱</td>
+                        <td style="width: 38%;">
+                            <input type="text" id="agencyName" class="form-control border-0 text-center fw-bold fs-5 p-0 w-100" value="傑昇冷凍空調技師事務所">
+                        </td>
+                        <td rowspan="3" style="width: 6%;">技<br>師<br>簽<br>證<br>圖<br>記</td>
+                        <td rowspan="3" style="width: 32%; vertical-align: top; padding: 10px;">
+                            <div id="sig-images-container" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; min-height: 80px;"></div>
+                            <div class="no-print text-center mt-2">
+                                <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('sigImgInput').click()">+ 加入圖記</button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="clearSigImages()">清除</button>
+                                <input type="file" id="sigImgInput" accept="image/*" multiple style="display: none;" onchange="handleSigImages(event)">
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>執業執照<br>號碼</td>
+                        <td><input type="text" id="licenseNo" class="form-control border-0 text-center fw-bold fs-5 p-0 w-100" value="技執字第000521號"></td>
+                    </tr>
+                    <tr>
+                        <td>內政部<br>登記號碼</td>
+                        <td><input type="text" id="regNo" class="form-control border-0 text-center fw-bold fs-5 p-0 w-100" value="B12459"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 空調總表 (2023 基本型 EEWH-BC) -->
+        <div class="a4-page" id="summary-page-data">
+            <table class="summary-table">
+                <tr>
+                    <td colspan="3" id="summary_table_title" class="text-center fw-bold fs-5" style="letter-spacing: 2px; padding: 10px;">日常節能指標評估表 - 基本型（2023版）</td>
+                </tr>
+                <tr>
+                    <td colspan="3">一、 建築名稱：<input type="text" id="summary_bldg_name" class="val-input text-dark w-lg" value="財團法人中華經研究院興建院舍大樓統包工程"></td>
+                </tr>
+                <tr><td colspan="3">二、 日常節能評估項目</td></tr>
+                <tr><td colspan="3">A、 建築外殼節能評估<br>&nbsp;&nbsp;&nbsp;&nbsp;※超大透光開窗建築修正係數BW= <input type="text" id="bw_val" class="val-input" value="1.00"></td></tr>
+                <tr><td colspan="3">B、 空調系統節能 EAC</td></tr>
+                
+                <!-- B1 中央空調 -->
+                <tr>
+                    <td colspan="3" style="background-color: #f8f9fa;">
+                        B1 中央空調系統部分(空調面積 Afc' = <input type="text" id="afc_central" class="val-input" value="6916.7"> ㎡，主機總容量 = <input type="text" id="rt_central" class="val-input" value="377.13"> RT)
+                        &nbsp;&nbsp;&nbsp; 加權EAC' = <input type="text" id="eac_central_weighted" class="val-input" readonly>
+                        <input type="text" id="central_type" class="d-none" value="2"> <!-- 隱藏欄位儲存選項狀態 -->
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="padding: 8px;">
+                        <span id="check_c1" style="cursor:pointer; font-size:1.2rem;" onclick="toggleCentralType(1)">□</span> 1.當主機總容量≦50RT時，
+                        EE= <input type="text" id="ee_val" class="val-input val-input-sm">
+                        HT= <input type="text" id="ht_val" class="val-input val-input-sm">
+                        INAC= <input type="text" id="inac_val" class="val-input val-input-sm"><br>
+                        &nbsp;&nbsp;&nbsp;EAC1-1=BW×(1.0-(EE×HT×INAC))= <input type="text" id="eac1_1" class="val-input" readonly> ≦ EACc = 0.90
+                    </td>
+                    <td class="text-center" style="width: 150px; white-space: nowrap;">
+                        <span id="pass_c1">□</span> 合 格 &nbsp; <span id="fail_c1">□</span> 不 合 格
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="padding: 8px;">
+                        <span id="check_c2" style="cursor:pointer; font-size:1.2rem;" onclick="toggleCentralType(2)">■</span> 2.當主機總容量＞50RT時，
+                        ACsc= <input type="text" id="acsc_val" class="val-input val-input-sm">
+                        ACs= <input type="text" id="acs_val" class="val-input val-input-sm"><br>
+                        &nbsp;&nbsp;&nbsp;主機容量效率 HSC = ACsc / ACs = <input type="text" id="hsc_val" class="val-input" readonly> ≦ HSCc = <input type="text" id="hscc_val" class="val-input val-input-sm" value="1.35">
+                    </td>
+                    <td class="text-center" style="width: 150px; white-space: nowrap;">
+                        <span id="pass_c2">□</span> 合 格 &nbsp; <span id="fail_c2">□</span> 不 合 格
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 25%; padding: 4px 8px;">a1 = PRs = <input type="text" id="a1" class="val-input val-input-sm" value="0.93"></td>
+                    <td style="padding: 4px 8px;">b1 = Σ(HCi×COPci)/Σ(HCi×COPi×HTi) = <input type="text" id="b1" class="val-input val-input-sm" value="0.85"></td>
+                    <td style="padding: 4px 8px; width: 150px;">R = Σα×ri = <input type="text" id="r_val" class="val-input val-input-sm" value="0.09"></td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 8px;">a2 = PRf = <input type="text" id="a2" class="val-input val-input-sm" value="0.07"></td>
+                    <td style="padding: 4px 8px;">b2 = Σ(PFi)/Σ(PFci) = <input type="text" id="b2" class="val-input val-input-sm" value="0.85"></td>
+                    <td style="padding: 4px 8px;">且 0 ≦ R ≦ 0.4</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 8px;">a3 = PRp = <input type="text" id="a3" class="val-input val-input-sm" value="0.00"></td>
+                    <td style="padding: 4px 8px;">b3 = Σ(PPi)/Σ(PPci) = <input type="text" id="b3" class="val-input val-input-sm" value="0.00"></td>
+                    <td style="padding: 4px 8px;"></td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 8px;">a4 = PRt = <input type="text" id="a4" class="val-input val-input-sm" value="0.00"></td>
+                    <td style="padding: 4px 8px;">b4 = <input type="text" id="b4" class="val-input val-input-sm" value="1.00"></td>
+                    <td style="padding: 4px 8px;"></td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="padding: 8px;">
+                        空調設備效率 ACE = BW × {PRs×[Σ(HCi×COPci)/Σ(HCi×COPi×HTi)] + PRf×[Σ(PFi)/Σ(PFci)] + PRp×[Σ(PPi)/Σ(PPci)] + PRt} = <input type="text" id="ace_val" class="val-input" value="0.85" readonly><br>
+                        EAC' = ACE - R = <input type="text" id="eac_central_val" class="val-input" value="0.76" readonly> ≦ EACc=0.80，且EAC≧0.40
+                    </td>
+                    <td class="text-center" style="width: 150px; white-space: nowrap;">
+                        <span id="pass_c3">■</span> 合 格 &nbsp; <span id="fail_c3">□</span> 不 合 格
+                    </td>
+                </tr>
+
+                <!-- B2 個別空調 -->
+                <tr>
+                    <td colspan="3" style="background-color: #f8f9fa;">
+                        B2 個別空調系統部分 &nbsp;&nbsp;&nbsp; 個別空調部分面積 Afc" = <input type="text" id="afc_indiv" class="val-input" readonly> ㎡ &nbsp;&nbsp;&nbsp; 加權EAC" = <input type="text" id="eac_indiv_weighted" class="val-input" readonly>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="padding: 8px;">
+                        1.具有節能標章證明時，面積(㎡)：<input type="text" id="area_i1" class="val-input val-input-sm" value="0.00"><br>
+                        &nbsp;&nbsp;&nbsp;採用一級、二級、三級、四級節能標章空調面積比<br>
+                        &nbsp;&nbsp;&nbsp;Ar1 = <input type="text" id="ar1" class="val-input val-input-sm" value="0.00"> &nbsp;
+                        Ar2 = <input type="text" id="ar2" class="val-input val-input-sm" value="0.00"> &nbsp;
+                        Ar3 = <input type="text" id="ar3" class="val-input val-input-sm" value="0.00"> &nbsp;
+                        Ar4 = <input type="text" id="ar4" class="val-input val-input-sm" value="0.00"> &nbsp;
+                        INAC = <input type="text" id="inac_indiv_val" class="val-input val-input-sm" value="1.00"><br>
+                        &nbsp;&nbsp;&nbsp;EAC" = 0.9 x BW x【1.0 - (0.39×Ar1 + 0.29×Ar2 + 0.25×Ar3 + 0.12×Ar4)】x INAC = <input type="text" id="eac_indiv_calc_val" class="val-input" readonly> ≦ EACc=0.80
+                    </td>
+                    <td class="text-center" style="width: 150px; white-space: nowrap;">
+                        <span id="pass_i1">□</span> 合 格 &nbsp; <span id="fail_i1">□</span> 不 合 格
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="padding: 8px;">
+                        2. 無裝設或裝設而無法提供節能標章證明時，面積(㎡)：<input type="text" id="area_i2" class="val-input val-input-sm" value="1169.10"><br>
+                        &nbsp;&nbsp;&nbsp;令 EAC" = <input type="text" id="eac_indiv_val" class="val-input" value="0.80">
+                    </td>
+                    <td class="text-center" style="width: 150px; white-space: nowrap;">
+                        <span id="pass_i2">■</span> 合 格 &nbsp; <span id="fail_i2">□</span> 不 合 格
+                    </td>
+                </tr>
+
+                <!-- B3 加權 -->
+                <tr><td colspan="3" class="fw-bold" style="background-color: #f8f9fa;">B3 加權EAC</td></tr>
+                <tr>
+                    <td colspan="3" class="text-center" style="padding: 10px;">
+                        <table class="table table-bordered border-dark text-center mx-auto mb-0" style="width: 90%; font-size: 13px;">
+                            <tr style="background-color: #eee;">
+                                <th>ΣAfc 空間統計</th><th>面積 ㎡</th><th>面積比例 (A)</th><th>EAC (B)</th><th>(A)×(B)</th><th>加權EAC值</th>
+                            </tr>
+                            <tr>
+                                <td>中央空調 Afc' =</td>
+                                <td><input type="text" id="t_afc_c" class="val-input text-dark" readonly></td>
+                                <td><input type="text" id="ratio_c" class="val-input text-dark" readonly></td>
+                                <td><input type="text" id="t_eac_c" class="val-input text-dark" readonly></td>
+                                <td><input type="text" id="axb_c" class="val-input text-dark" readonly></td>
+                                <td rowspan="2" style="vertical-align: middle; font-size: 1.2rem; font-weight: bold;"><input type="text" id="total_eac" class="val-input text-dark" readonly></td>
+                            </tr>
+                            <tr>
+                                <td>個別空調 Afc" =</td>
+                                <td><input type="text" id="t_afc_i" class="val-input text-dark" readonly></td>
+                                <td><input type="text" id="ratio_i" class="val-input text-dark" readonly></td>
+                                <td><input type="text" id="t_eac_i" class="val-input text-dark" readonly></td>
+                                <td><input type="text" id="axb_i" class="val-input text-dark" readonly></td>
+                            </tr>
+                            <tr>
+                                <td>面積合計ΣAfc =</td>
+                                <td><input type="text" id="total_afc" class="val-input text-dark" readonly></td>
+                                <td colspan="4"></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="fw-bold" style="background-color: #f8f9fa;">空調節能系統得分</td>
+                </tr>
+                <tr>
+                    <td colspan="3" style="padding: 8px;">
+                        子系統得分 RS42 = 53.30 ×【0.80 - Σ1~i(EAC)】 = <input type="text" id="rs42_val" class="val-input" value="2.13" readonly> &nbsp;&nbsp;，(0.0≦RS42≦16.0)
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="a4-page">
+            <h3 class="text-center fw-bold mb-5" style="letter-spacing: 2px;">附錄二、空調節能計算書目錄</h3>
+            <div class="px-4 text-muted">
+                <p class="text-center mb-4">（此為架構預覽，點擊「預覽/自動排版」後將自動計算真實頁碼）</p>
+                <div class="toc-item"><span>1、設計說明</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>2、空調設備規格表</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>3、EEWH-BC 空調系統節能計算表</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>4、空調節能技術簡易評估表</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>5、空調節能技術優惠計算申請表</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>6、空調系統圖說</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>7、空調負荷電腦計算書</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>8、登錄證書</span><span class="dots"></span><span>-</span></div>
+                <div class="toc-item"><span>9、竣工相片</span><span class="dots"></span><span>-</span></div>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>1、設計說明</div>
+                <button class="btn btn-sm btn-outline-primary mb-1" onclick="importFileToEditor(1)">📂 插入檔案</button>
+            </div>
+            <textarea id="editor1">
+                <h4>1.設計說明</h4>
+                <p>本案依 2023 基本型修正函版綠建築空調節能技術評審要點規範評估</p>
+                <p>地下 1 層，地上 7 層鋼筋混凝土造之建築，除地下 1 層為變電站空間，其他各層皆為辦公室用途，皆裝設多聯變頻空調，主機統一設置於 RF，各層採全熱交換器引進新鮮空氣。地下 1 層垃圾儲藏室空間採用個別空調。</p>
+                <p><b>(A) 採獨立之氣冷式變冷媒量 VRF 空調系統</b><br>中央空調區採高效率節能之氣冷式變冷媒量 VRF 中央空調空調機組空調系統，可依空調區空調使用狀況各別操控各台 VRF 空調機組，以提高設備高使用率，以降低耗電量，以達節能之目的。</p>
+                <p><b>(B) 採用自動變風速控制</b><br>各室內機採用自動變風速。</p>
+                <p><b>(C) 採用全熱交換器</b><br>1F~7F 辦公室空間裝設全熱交換器,供辦公人員新鮮空氣。</p>
+                <p><b>(D) 空調主機節能效率</b><br>VRF 冷氣能力 CSPF 標準採 4.62。<br>冷房能力小於 10kW 以下為個別空調。</p>
+            </textarea>
+
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>2、空調設備規格表</div>
+                <button class="btn btn-sm btn-outline-primary mb-1" onclick="importFileToEditor(2)">📂 插入檔案</button>
+            </div>
+            <textarea id="editor2"><p style="color:red; text-align:center;">【請點擊右上角「插入檔案」匯入(Ps-主機計算、冷媒壓損計算、室內機計算等)檔案，或於此貼上文字、圖片、表格等資料】</p></textarea>
+
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>3、EEWH-BC 空調系統節能計算表</div>
+                <button class="btn btn-sm btn-outline-primary mb-1" onclick="importFileToEditor(3)">📂 插入檔案</button>
+            </div>
+            <textarea id="editor3"><p style="color:red; text-align:center;">【請點擊右上角「插入檔案」匯入(EEWH-BC 空調系統部分節能評估法)檔案，或於此貼上文字、圖片、表格等資料】</p></textarea>
+
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>4、空調節能技術簡易評估表</div>
+                <button class="btn btn-sm btn-outline-primary mb-1" onclick="importFileToEditor(4)">📂 插入檔案</button>
+            </div>
+            <textarea id="editor4"><p style="color:red; text-align:center;">【請點擊右上角「插入檔案」匯入(空調節能技術簡易評估表)檔案，或於此貼上文字、圖片、表格等資料】</p></textarea>
+
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>5、空調節能技術優惠計算申請表</div>
+                <button class="btn btn-sm btn-outline-primary mb-1" onclick="importFileToEditor(5)">📂 插入檔案</button>
+            </div>
+            <textarea id="editor5"><p style="color:red; text-align:center;">【請點擊右上角「插入檔案」匯入(空氣側變風量、全熱交換器系統簡圖與說明)檔案，或於此貼上文字、圖片、表格等資料】</p></textarea>
+
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>6、空調系統圖說</div>
+                <button class="btn btn-sm btn-outline-primary mb-1" onclick="importFileToEditor(6)">📂 插入檔案</button>
+            </div>
+            <textarea id="editor6"><p style="color:red; text-align:center;">【請點擊右上角「插入檔案」匯入(面積計算、空調面積計算圖、設備規格表、系統流程圖、型錄等)檔案，或於此貼上文字、圖片、表格等資料】</p></textarea>
+
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>7、空調負荷電腦計算書</div>
+                <button class="btn btn-sm btn-outline-primary mb-1" onclick="importFileToEditor(7)">📂 插入檔案</button>
+            </div>
+            <textarea id="editor7"><p style="color:red; text-align:center;">【請點擊右上角「插入檔案」匯入(查核表一~五、各空間負荷計算詳細輸入表)檔案，或於此貼上文字、圖片、表格等資料】</p></textarea>
+
+            <!-- ================= 8、登錄證書 ================= -->
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>8、登錄證書</div>
+            </div>
+            
+            <div class="image-grid-controls">
+                <div class="control-row">
+                    <div class="setting-group">
+                        <label>維度：</label>
+                        <input type="number" id="rowInput8" value="1" min="1" max="10">
+                        <span>X</span>
+                        <input type="number" id="colInput8" value="1" min="1" max="10">
+                        <button class="apply-btn" onclick="updateDimensions(8)">套用版面</button>
+                    </div>
+                    <div class="setting-group">
+                        <button onclick="document.getElementById('generalAddInput8').click()">新增圖片/PDF</button>
+                        <button class="folder-btn" onclick="document.getElementById('folderInput8').click()">匯入資料夾</button>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <div class="setting-group">
+                        <label>字體：</label>
+                        <select id="fontFamilySelect8" onchange="updateTextStyle(8)">
+                            <option value="'Microsoft JhengHei'">微軟正黑體</option>
+                            <option value="'PMingLiU'">新細明體</option>
+                            <option value="'DFKai-SB'">標楷體</option>
+                            <option value="Arial">Arial</option>
+                            <option value="'Times New Roman'">Times New Roman</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>大小：</label>
+                        <input type="number" id="fontSizeInput8" value="12" min="8" max="40" onchange="updateTextStyle(8)">
+                        <span>px</span>
+                    </div>
+                    <div class="setting-group">
+                        <label>顏色：</label>
+                        <input type="color" id="fontColorInput8" value="#000000" onchange="updateTextStyle(8)">
+                    </div>
+                    <div class="setting-group">
+                        <label><input type="checkbox" id="fontBoldInput8" onchange="updateTextStyle(8)"> 粗體</label>
+                        <label><input type="checkbox" id="fontItalicInput8" onchange="updateTextStyle(8)"> 斜體</label>
+                    </div>
+                </div>
+                <input type="file" id="generalAddInput8" multiple accept="image/*,.pdf" style="display: none;" onchange="handleGeneralAdd(this.files, 8)">
+                <input type="file" id="folderInput8" webkitdirectory directory multiple style="display: none;" onchange="handleFolderAdd(this.files, 8)">
+            </div>
+            <div id="imageGridContainer8" style="background: #e9ecef; padding: 10px; border-radius: 8px; margin-bottom: 40px;"></div>
+
+            <!-- ================= 9、竣工相片 ================= -->
+            <div class="section-title d-flex justify-content-between align-items-end">
+                <div>9、竣工相片</div>
+            </div>
+            
+            <div class="image-grid-controls">
+                <div class="control-row">
+                    <div class="setting-group">
+                        <label>維度：</label>
+                        <input type="number" id="rowInput9" value="2" min="1" max="10">
+                        <span>X</span>
+                        <input type="number" id="colInput9" value="2" min="1" max="10">
+                        <button class="apply-btn" onclick="updateDimensions(9)">套用版面</button>
+                    </div>
+                    <div class="setting-group">
+                        <button onclick="document.getElementById('generalAddInput9').click()">新增圖片/PDF</button>
+                        <button class="folder-btn" onclick="document.getElementById('folderInput9').click()">匯入資料夾</button>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <div class="setting-group">
+                        <label>字體：</label>
+                        <select id="fontFamilySelect9" onchange="updateTextStyle(9)">
+                            <option value="'Microsoft JhengHei'">微軟正黑體</option>
+                            <option value="'PMingLiU'">新細明體</option>
+                            <option value="'DFKai-SB'">標楷體</option>
+                            <option value="Arial">Arial</option>
+                            <option value="'Times New Roman'">Times New Roman</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>大小：</label>
+                        <input type="number" id="fontSizeInput9" value="12" min="8" max="40" onchange="updateTextStyle(9)">
+                        <span>px</span>
+                    </div>
+                    <div class="setting-group">
+                        <label>顏色：</label>
+                        <input type="color" id="fontColorInput9" value="#000000" onchange="updateTextStyle(9)">
+                    </div>
+                    <div class="setting-group">
+                        <label><input type="checkbox" id="fontBoldInput9" onchange="updateTextStyle(9)"> 粗體</label>
+                        <label><input type="checkbox" id="fontItalicInput9" onchange="updateTextStyle(9)"> 斜體</label>
+                    </div>
+                </div>
+                <input type="file" id="generalAddInput9" multiple accept="image/*,.pdf" style="display: none;" onchange="handleGeneralAdd(this.files, 9)">
+                <input type="file" id="folderInput9" webkitdirectory directory multiple style="display: none;" onchange="handleFolderAdd(this.files, 9)">
+            </div>
+            <div id="imageGridContainer9" style="background: #e9ecef; padding: 10px; border-radius: 8px; margin-bottom: 40px;"></div>
+
+            <!-- 隱藏的單一儲存格替換輸入框 -->
+            <input type="file" id="singleCellInput" accept="image/*,.pdf" style="display: none;">
+
+        </div>
+    </div>
+
+    <div id="preview-section">
+        <div id="preview-cover"></div>
+        <div id="preview-summary"></div> 
+        
+        <div class="a4-page">
+            <h3 class="text-center fw-bold mb-5" style="letter-spacing: 2px;">附錄二、空調節能計算書目錄</h3>
+            <div id="toc-container" class="px-4"></div>
+        </div>
+
+        <div id="preview-content"></div>
+    </div>
+
+    <script>
+        const editors = {};
+        const sectionTitles =[
+            '1、設計說明', '2、空調設備規格表', '3、EEWH-BC 空調系統節能計算表',
+            '4、空調節能技術簡易評估表', '5、空調節能技術優惠計算申請表', '6、空調系統圖說',
+            '7、空調負荷電腦計算書'
+        ]; 
+
+        let sigImagesData =[];
+
+        // 圖片網格資料結構
+        const gridData = {
+            8: { items:[], rows: 1, cols: 1 },
+            9: { items:[], rows: 2, cols: 2 }
+        };
+
+        let isDragging = false;
+        let startX, startY;
+        let currentTargetIdx = null;
+        let currentSectionId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const editorOptions = {
+                width: '100%', minHeight: '150px', height: 'auto',
+                buttonList:[['undo', 'redo'],['font', 'fontSize', 'formatBlock'],['bold', 'underline', 'italic', 'strike', 'fontColor', 'hiliteColor'],['removeFormat'],['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],['image', 'link'],['fullScreen', 'showBlocks', 'codeView']]
+            };
+
+            for(let i = 1; i <= 7; i++) {
+                editors['editor' + i] = SUNEDITOR.create('editor' + i, editorOptions);
+            }
+
+            initSyncBuildingName();
+            initSyncSummaryTitle(); 
+            initEEWHBCCalculations(); 
+            updateDimensions(8);
+            updateDimensions(9);
+        });
+
+        // ================= 切換中央空調類型 =================
+        window.toggleCentralType = function(type) {
+            const el = document.getElementById('central_type');
+            el.value = type;
+            el.dispatchEvent(new Event('input'));
+        };
+
+        // ================= 2023 EEWH-BC 計算邏輯 =================
+        function initEEWHBCCalculations() {
+            const updatePassFail = (val, limit, passId, failId, isLessOrEqual = true) => {
+                const passEl = document.getElementById(passId);
+                const failEl = document.getElementById(failId);
+                if (val === "" || isNaN(val)) {
+                    passEl.innerText = "□";
+                    failEl.innerText = "□";
+                    return;
+                }
+                const condition = isLessOrEqual ? (val <= limit) : (val >= limit);
+                if (condition) {
+                    passEl.innerText = "■";
+                    failEl.innerText = "□";
+                } else {
+                    passEl.innerText = "□";
+                    failEl.innerText = "■";
+                }
+            };
+
+            const calc = () => {
+                let bw = parseFloat(document.getElementById('bw_val').value) || 1.0;
+                let afc_c = parseFloat(document.getElementById('afc_central').value) || 0;
+
+                let centralType = parseInt(document.getElementById('central_type').value) || 2;
+                document.getElementById('check_c1').innerText = centralType === 1 ? "■" : "□";
+                document.getElementById('check_c2').innerText = centralType === 2 ? "■" : "□";
+
+                let ee = document.getElementById('ee_val').value;
+                let ht = document.getElementById('ht_val').value;
+                let inac = document.getElementById('inac_val').value;
+                let eac1_1_el = document.getElementById('eac1_1');
+                let eac1_1_val = 0;
+                let eac1_1_valid = false;
+
+                if (ee === "" || ht === "" || inac === "") {
+                    eac1_1_el.value = "";
+                    updatePassFail("", 0.90, 'pass_c1', 'fail_c1');
+                } else {
+                    eac1_1_val = bw * (1.0 - (parseFloat(ee) * parseFloat(ht) * parseFloat(inac)));
+                    eac1_1_el.value = eac1_1_val.toFixed(2);
+                    updatePassFail(eac1_1_val, 0.90, 'pass_c1', 'fail_c1');
+                    eac1_1_valid = true;
+                }
+
+                let acsc = document.getElementById('acsc_val').value;
+                let acs = document.getElementById('acs_val').value;
+                let hscc = parseFloat(document.getElementById('hscc_val').value) || 1.35;
+                let hsc_el = document.getElementById('hsc_val');
+                if (acsc === "" || acs === "" || parseFloat(acs) === 0) {
+                    hsc_el.value = "";
+                    updatePassFail("", hscc, 'pass_c2', 'fail_c2');
+                } else {
+                    let hsc = parseFloat(acsc) / parseFloat(acs);
+                    hsc_el.value = hsc.toFixed(2);
+                    updatePassFail(hsc, hscc, 'pass_c2', 'fail_c2');
+                }
+
+                let a1 = parseFloat(document.getElementById('a1').value) || 0;
+                let b1 = parseFloat(document.getElementById('b1').value) || 0;
+                let a2 = parseFloat(document.getElementById('a2').value) || 0;
+                let b2 = parseFloat(document.getElementById('b2').value) || 0;
+                let a3 = parseFloat(document.getElementById('a3').value) || 0;
+                let b3 = parseFloat(document.getElementById('b3').value) || 0;
+                let a4 = parseFloat(document.getElementById('a4').value) || 0;
+                let b4 = parseFloat(document.getElementById('b4').value) || 0;
+                let r = parseFloat(document.getElementById('r_val').value) || 0;
+
+                let ace = bw * (a1*b1 + a2*b2 + a3*b3 + a4*b4);
+                document.getElementById('ace_val').value = ace.toFixed(2);
+                
+                let eac_c = ace - r;
+                document.getElementById('eac_central_val').value = eac_c.toFixed(2);
+
+                let eac_central_weighted = 0;
+                if (centralType === 1) {
+                    eac_central_weighted = eac1_1_valid ? eac1_1_val : 0;
+                } else {
+                    eac_central_weighted = eac_c;
+                }
+                document.getElementById('eac_central_weighted').value = eac_central_weighted.toFixed(2);
+
+                let area_i1 = parseFloat(document.getElementById('area_i1').value) || 0;
+                let area_i2 = parseFloat(document.getElementById('area_i2').value) || 0;
+                let afc_i = area_i1 + area_i2;
+                document.getElementById('afc_indiv').value = afc_i > 0 ? afc_i.toFixed(2) : "0.00";
+
+                let ar1 = parseFloat(document.getElementById('ar1').value) || 0;
+                let ar2 = parseFloat(document.getElementById('ar2').value) || 0;
+                let ar3 = parseFloat(document.getElementById('ar3').value) || 0;
+                let ar4 = parseFloat(document.getElementById('ar4').value) || 0;
+                let inac_indiv = parseFloat(document.getElementById('inac_indiv_val').value) || 1.0;
+                let eac_indiv_calc_el = document.getElementById('eac_indiv_calc_val');
+
+                let ar1_str = document.getElementById('ar1').value.trim();
+                let ar2_str = document.getElementById('ar2').value.trim();
+                let ar3_str = document.getElementById('ar3').value.trim();
+                let ar4_str = document.getElementById('ar4').value.trim();
+
+                let allEmptyOrZero = (!ar1_str || ar1 === 0) && (!ar2_str || ar2 === 0) && (!ar3_str || ar3 === 0) && (!ar4_str || ar4 === 0);
+                let eac_i_calculated = null;
+
+                if (allEmptyOrZero) {
+                    eac_indiv_calc_el.value = "";
+                    updatePassFail("", 0.80, 'pass_i1', 'fail_i1');
+                } else {
+                    eac_i_calculated = 0.9 * bw * (1.0 - (0.39 * ar1 + 0.29 * ar2 + 0.25 * ar3 + 0.12 * ar4)) * inac_indiv;
+                    eac_indiv_calc_el.value = eac_i_calculated.toFixed(2);
+                    updatePassFail(eac_i_calculated, 0.80, 'pass_i1', 'fail_i1');
+                }
+
+                let eac_indiv_val_str = document.getElementById('eac_indiv_val').value.trim();
+                let eac_indiv_val = parseFloat(eac_indiv_val_str);
+                let pass_i2 = document.getElementById('pass_i2');
+                let fail_i2 = document.getElementById('fail_i2');
+                if (eac_indiv_val_str === "0.80" || eac_indiv_val === 0.8) {
+                    pass_i2.innerText = "■";
+                    fail_i2.innerText = "□";
+                } else {
+                    pass_i2.innerText = "□";
+                    fail_i2.innerText = "□";
+                }
+
+                let weighted_eac_i = 0;
+                let valid_eac1 = eac_i_calculated !== null ? eac_i_calculated : 0;
+                let valid_eac2 = isNaN(eac_indiv_val) ? 0.80 : eac_indiv_val;
+
+                if (afc_i > 0) {
+                    weighted_eac_i = ((area_i1 * valid_eac1) + (area_i2 * valid_eac2)) / afc_i;
+                    weighted_eac_i = Math.round(weighted_eac_i * 100 + Number.EPSILON) / 100;
+                    document.getElementById('eac_indiv_weighted').value = weighted_eac_i.toFixed(2);
+                } else {
+                    document.getElementById('eac_indiv_weighted').value = "";
+                }
+
+                let total_afc = afc_c + afc_i;
+                document.getElementById('t_afc_c').value = afc_c.toFixed(2);
+                document.getElementById('t_afc_i').value = afc_i.toFixed(2);
+                document.getElementById('total_afc').value = total_afc.toFixed(2);
+
+                if(total_afc > 0) {
+                    let ratio_c = afc_c / total_afc;
+                    let ratio_i = afc_i / total_afc;
+                    document.getElementById('ratio_c').value = ratio_c.toFixed(2);
+                    document.getElementById('ratio_i').value = ratio_i.toFixed(2);
+
+                    document.getElementById('t_eac_c').value = eac_central_weighted.toFixed(2);
+                    document.getElementById('t_eac_i').value = weighted_eac_i.toFixed(2);
+
+                    let axb_c = ratio_c * eac_central_weighted;
+                    let axb_i = ratio_i * weighted_eac_i;
+                    document.getElementById('axb_c').value = axb_c.toFixed(2);
+                    document.getElementById('axb_i').value = axb_i.toFixed(2);
+
+                    let total_eac = axb_c + axb_i;
+                    document.getElementById('total_eac').value = total_eac.toFixed(2);
+
+                    let rs42 = 53.30 * (0.80 - total_eac);
+                    rs42 = Math.max(0, Math.min(16.0, rs42)); 
+                    document.getElementById('rs42_val').value = rs42.toFixed(2);
+                }
+            };
+
+            const triggerIds =[
+                'central_type', 'bw_val', 'afc_central', 
+                'ee_val', 'ht_val', 'inac_val',
+                'acsc_val', 'acs_val', 'hscc_val',
+                'a1', 'b1', 'a2', 'b2', 'a3', 'b3', 'a4', 'b4', 'r_val', 
+                'area_i1', 'area_i2', 'ar1', 'ar2', 'ar3', 'ar4', 'inac_indiv_val', 'eac_indiv_val'
+            ];
+            triggerIds.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.addEventListener('input', calc);
+            });
+            calc();
+        }
+
+        function initSyncBuildingName() {
+            const t1 = document.getElementById('coverTitle1');
+            const t2 = document.getElementById('coverTitle2');
+            const summaryName = document.getElementById('summary_bldg_name');
+            const updateName = () => { if(summaryName) summaryName.value = t1.value + t2.value; };
+            if(t1) t1.addEventListener('input', updateName);
+            if(t2) t2.addEventListener('input', updateName);
+            updateName();
+        }
+
+        function initSyncSummaryTitle() {
+            const yearMarkEl = document.getElementById('yearMark');
+            const yearCertEl = document.getElementById('yearCert');
+            const cbMarkEl = document.getElementById('cbMark');
+            const cbCertEl = document.getElementById('cbCert');
+            const titleEl = document.getElementById('summary_table_title');
+
+            const updateTitle = () => {
+                if (!titleEl) return;
+                let year = '2023';
+                if (cbMarkEl && cbMarkEl.checked && yearMarkEl) year = yearMarkEl.value;
+                else if (cbCertEl && cbCertEl.checked && yearCertEl) year = yearCertEl.value;
+                titleEl.innerText = `日常節能指標評估表 - 基本型（${year}版）`;
+            };
+
+            if(yearMarkEl) yearMarkEl.addEventListener('input', updateTitle);
+            if(yearCertEl) yearCertEl.addEventListener('input', updateTitle);
+            if(cbMarkEl) cbMarkEl.addEventListener('change', updateTitle);
+            if(cbCertEl) cbMarkEl.addEventListener('change', updateTitle);
+            updateTitle();
+        }
+
+        // ================= 插入檔案至編輯器 (支援 PDF) =================
+        function importFileToEditor(index) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.txt,.html,.csv,image/*,.pdf';
+            input.onchange = async e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                document.body.style.cursor = 'wait'; 
+                try {
+                    if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                        const arrayBuffer = await file.arrayBuffer();
+                        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                        const images =[];
+                        for (let i = 1; i <= pdf.numPages; i++) {
+                            const page = await pdf.getPage(i);
+                            const viewport = page.getViewport({ scale: 2.0 }); 
+                            const canvas = document.createElement('canvas');
+                            const context = canvas.getContext('2d');
+                            canvas.height = viewport.height; canvas.width = viewport.width;
+                            await page.render({ canvasContext: context, viewport: viewport }).promise;
+                            images.push(canvas.toDataURL('image/png'));
+                        }
+                        let html = '';
+                        images.forEach(imgData => { html += `<img src="${imgData}" style="max-width:100%;"><br>`; });
+                        editors['editor' + index].insertHTML(html);
+                    } else if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = ev => {
+                            editors['editor' + index].insertHTML(`<img src="${ev.target.result}" style="max-width:100%;">`);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                } catch (error) {
+                    alert('檔案處理失敗！');
+                } finally {
+                    document.body.style.cursor = 'default';
+                }
+            };
+            input.click();
+        }
+
+        // ================= 圖片網格邏輯 =================
+        function createEmptyItem() { 
+            return { src: null, texts:["", "", "", "", ""], scale: 1, x: 0, y: 0 }; 
+        }
+
+        function updateDimensions(sectionId) {
+            const rows = parseInt(document.getElementById(`rowInput${sectionId}`).value) || 1;
+            const cols = parseInt(document.getElementById(`colInput${sectionId}`).value) || 1;
+            gridData[sectionId].rows = rows;
+            gridData[sectionId].cols = cols;
+            
+            const itemsPerPage = rows * cols;
+            if (gridData[sectionId].items.length < itemsPerPage) {
+                while (gridData[sectionId].items.length < itemsPerPage) {
+                    gridData[sectionId].items.push(createEmptyItem());
+                }
+            }
+            renderPages(sectionId);
+        }
+
+        function updateTextStyle(sectionId) {
+            const container = document.getElementById(`imageGridContainer${sectionId}`);
+            const fontFamily = document.getElementById(`fontFamilySelect${sectionId}`).value;
+            const fontSize = document.getElementById(`fontSizeInput${sectionId}`).value + 'px';
+            const fontColor = document.getElementById(`fontColorInput${sectionId}`).value;
+            const fontWeight = document.getElementById(`fontBoldInput${sectionId}`).checked ? 'bold' : 'normal';
+            const fontStyle = document.getElementById(`fontItalicInput${sectionId}`).checked ? 'italic' : 'normal';
+
+            container.style.setProperty('--grid-font-family', fontFamily);
+            container.style.setProperty('--grid-font-size', fontSize);
+            container.style.setProperty('--grid-font-color', fontColor);
+            container.style.setProperty('--grid-font-weight', fontWeight);
+            container.style.setProperty('--grid-font-style', fontStyle);
+        }
+
+        function addImgToGrid(src, name, shouldRender = true, sectionId) {
+            let emptyIdx = gridData[sectionId].items.findIndex(item => item.src === null);
+            if (emptyIdx === -1) {
+                emptyIdx = gridData[sectionId].items.length;
+                const itemsPerPage = gridData[sectionId].rows * gridData[sectionId].cols;
+                for(let i=0; i<itemsPerPage; i++) gridData[sectionId].items.push(createEmptyItem());
+            }
+            gridData[sectionId].items[emptyIdx].src = src;
+            gridData[sectionId].items[emptyIdx].texts[0] = name.replace(/\.[^/.]+$/, "");
+            gridData[sectionId].items[emptyIdx].scale = 1;
+            gridData[sectionId].items[emptyIdx].x = 0;
+            gridData[sectionId].items[emptyIdx].y = 0;
+            if (shouldRender) renderPages(sectionId);
+        }
+
+        async function handleGeneralAdd(files, sectionId) {
+            document.body.style.cursor = 'wait';
+            for (const file of Array.from(files)) {
+                if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const viewport = page.getViewport({ scale: 2.0 });
+                        const canvas = document.createElement('canvas');
+                        const context = canvas.getContext('2d');
+                        canvas.height = viewport.height; canvas.width = viewport.width;
+                        await page.render({ canvasContext: context, viewport: viewport }).promise;
+                        addImgToGrid(canvas.toDataURL('image/png'), `${file.name}_P${i}`, false, sectionId);
+                    }
+                } else if (file.type.startsWith('image/')) {
+                    const result = await new Promise(resolve => {
+                        const reader = new FileReader();
+                        reader.onload = e => resolve(e.target.result);
+                        reader.readAsDataURL(file);
+                    });
+                    addImgToGrid(result, file.name, false, sectionId);
+                }
+            }
+            renderPages(sectionId);
+            document.body.style.cursor = 'default';
+            document.getElementById(`generalAddInput${sectionId}`).value = '';
+        }
+
+        // 處理匯入資料夾
+        async function handleFolderAdd(files, sectionId) {
+            await handleGeneralAdd(files, sectionId);
+            document.getElementById(`folderInput${sectionId}`).value = '';
+        }
+
+        function handleCellSpecific(sectionId, index) {
+            const input = document.getElementById('singleCellInput');
+            input.onchange = async function(e) {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    document.body.style.cursor = 'wait';
+                    try {
+                        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                            const arrayBuffer = await file.arrayBuffer();
+                            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                            const page = await pdf.getPage(1);
+                            const viewport = page.getViewport({ scale: 2.0 });
+                            const canvas = document.createElement('canvas');
+                            const context = canvas.getContext('2d');
+                            canvas.height = viewport.height; canvas.width = viewport.width;
+                            await page.render({ canvasContext: context, viewport: viewport }).promise;
+                            
+                            gridData[sectionId].items[index].src = canvas.toDataURL('image/png');
+                            gridData[sectionId].items[index].texts[0] = file.name.replace(/\.[^/.]+$/, "");
+                            gridData[sectionId].items[index].scale = 1;
+                            gridData[sectionId].items[index].x = 0;
+                            gridData[sectionId].items[index].y = 0;
+                            renderPages(sectionId);
+                        } else if (file.type.startsWith('image/')) {
+                            const reader = new FileReader();
+                            reader.onload = ev => {
+                                gridData[sectionId].items[index].src = ev.target.result;
+                                gridData[sectionId].items[index].texts[0] = file.name.replace(/\.[^/.]+$/, "");
+                                gridData[sectionId].items[index].scale = 1;
+                                gridData[sectionId].items[index].x = 0;
+                                gridData[sectionId].items[index].y = 0;
+                                renderPages(sectionId);
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    } catch (err) {
+                        alert('檔案處理失敗！');
+                    } finally {
+                        document.body.style.cursor = 'default';
+                    }
+                }
+                input.value = '';
+            };
+            input.click();
+        }
+
+        function deleteItem(sectionId, index) {
+            if (confirm('確定要清空此儲存格嗎？')) {
+                gridData[sectionId].items[index] = createEmptyItem();
+                renderPages(sectionId);
+            }
+        }
+
+        function updateGridText(sectionId, cellIndex, textIndex, val) {
+            gridData[sectionId].items[cellIndex].texts[textIndex] = val;
+        }
+
+        function updateZoom(sectionId, index, val) {
+            gridData[sectionId].items[index].scale = parseFloat(val);
+            const img = document.getElementById(`img-${sectionId}-${index}`);
+            if (img) applyTransform(sectionId, index, img);
+        }
+
+        function applyTransform(sectionId, index, img) {
+            const item = gridData[sectionId].items[index];
+            img.style.transform = `translate(${item.x}px, ${item.y}px) scale(${item.scale})`;
+        }
+
+        function startDrag(e, index, sectionId) {
+            isDragging = true;
+            currentTargetIdx = index;
+            currentSectionId = sectionId;
+            startX = e.clientX - gridData[sectionId].items[index].x;
+            startY = e.clientY - gridData[sectionId].items[index].y;
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!isDragging || currentTargetIdx === null || currentSectionId === null) return;
+            gridData[currentSectionId].items[currentTargetIdx].x = e.clientX - startX;
+            gridData[currentSectionId].items[currentTargetIdx].y = e.clientY - startY;
+            const img = document.getElementById(`img-${currentSectionId}-${currentTargetIdx}`);
+            if (img) applyTransform(currentSectionId, currentTargetIdx, img);
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            currentTargetIdx = null;
+            currentSectionId = null;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        function renderPages(sectionId) {
+            const container = document.getElementById(`imageGridContainer${sectionId}`);
+            container.innerHTML = '';
+            const rows = gridData[sectionId].rows;
+            const cols = gridData[sectionId].cols;
+            const itemsPerPage = rows * cols;
+            const pageCount = Math.ceil(gridData[sectionId].items.length / itemsPerPage);
+
+            for (let p = 0; p < pageCount; p++) {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'image-grid-page';
+                pageDiv.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                pageDiv.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+                for (let i = 0; i < itemsPerPage; i++) {
+                    const itemIndex = p * itemsPerPage + i;
+                    if (itemIndex >= gridData[sectionId].items.length) break;
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    const item = gridData[sectionId].items[itemIndex];
+
+                    if (item.src) {
+                        const imgCont = document.createElement('div');
+                        imgCont.className = 'img-container';
+                        imgCont.onmousedown = (e) => startDrag(e, itemIndex, sectionId);
+
+                        const img = document.createElement('img');
+                        img.id = `img-${sectionId}-${itemIndex}`;
+                        img.src = item.src; 
+                        img.style.width = "100%";
+                        applyTransform(sectionId, itemIndex, img);
+                        
+                        imgCont.appendChild(img);
+                        cell.appendChild(imgCont);
+                        
+                        const grid = document.createElement('div');
+                        grid.className = 'text-grid';
+                        const spans =['span-2', 'span-4', 'span-2', 'span-2', 'span-2'];
+                        for (let k = 0; k < 5; k++) {
+                            const input = document.createElement('input');
+                            input.type = 'text';
+                            input.className = spans[k];
+                            if (k >= 2) input.classList.add('align-left');
+                            input.value = item.texts[k] || "";
+                            input.oninput = (e) => updateGridText(sectionId, itemIndex, k, e.target.value);
+                            grid.appendChild(input);
+                        }
+                        cell.appendChild(grid);
+
+                        const actions = document.createElement('div');
+                        actions.className = 'cell-actions';
+                        
+                        const zoomDiv = document.createElement('div');
+                        zoomDiv.className = 'zoom-control';
+                        zoomDiv.innerHTML = `<label>縮放</label>`;
+                        const slider = document.createElement('input');
+                        slider.type = 'range'; slider.min = '0.1'; slider.max = '5'; slider.step = '0.05';
+                        slider.value = item.scale;
+                        slider.oninput = (e) => updateZoom(sectionId, itemIndex, e.target.value);
+                        zoomDiv.appendChild(slider);
+                        
+                        const btnGroup = document.createElement('div');
+                        btnGroup.style.display = 'flex'; btnGroup.style.gap = '5px';
+                        
+                        const repBtn = document.createElement('button');
+                        repBtn.innerText = '置換'; repBtn.className = 'btn btn-warning btn-sm py-0 px-1'; repBtn.style.fontSize = '12px';
+                        repBtn.onclick = () => handleCellSpecific(sectionId, itemIndex);
+                        
+                        const delBtn = document.createElement('button');
+                        delBtn.innerText = '刪除'; delBtn.className = 'btn btn-danger btn-sm py-0 px-1'; delBtn.style.fontSize = '12px';
+                        delBtn.onclick = () => deleteItem(sectionId, itemIndex);
+                        
+                        btnGroup.appendChild(repBtn); btnGroup.appendChild(delBtn);
+                        actions.appendChild(zoomDiv); actions.appendChild(btnGroup);
+                        cell.appendChild(actions);
+                    } else {
+                        const addBtn = document.createElement('div');
+                        addBtn.className = 'cell-add-btn'; 
+                        addBtn.innerHTML = '<span>+ 新增圖片</span>';
+                        addBtn.onclick = () => handleCellSpecific(sectionId, itemIndex);
+                        cell.appendChild(addBtn);
+                    }
+                    pageDiv.appendChild(cell);
+                }
+                container.appendChild(pageDiv);
+            }
+            updateTextStyle(sectionId);
+        }
+
+        // ================= 簽章圖片 =================
+        function handleSigImages(event) {
+            const files = event.target.files;
+            if (!files) return;
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    sigImagesData.push({ src: e.target.result, width: '120px', height: '120px' });
+                    renderSigImages();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderSigImages() {
+            const container = document.querySelector('#edit-section #sig-images-container');
+            if(!container) return;
+            container.innerHTML = '';
+            sigImagesData.forEach((item, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'sig-wrapper';
+                wrapper.style.resize = 'both'; wrapper.style.overflow = 'hidden'; wrapper.style.display = 'inline-block';
+                wrapper.style.border = '1px dashed #aaa'; wrapper.style.width = item.width; wrapper.style.height = item.height;
+                const img = document.createElement('img');
+                img.src = item.src; img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'contain';
+                wrapper.appendChild(img); container.appendChild(wrapper);
+            });
+        }
+        function clearSigImages() { sigImagesData =[]; renderSigImages(); }
+
+        // ================= 匯出與匯入功能 =================
+        function exportData() {
+            const data = {
+                cover: {
+                    coverTitle1: document.getElementById('coverTitle1').value,
+                    coverTitle2: document.getElementById('coverTitle2').value,
+                    buildingType: document.getElementById('buildingType').value,
+                    cbHdc: document.getElementById('cbHdc').checked,
+                    cbCalc: document.getElementById('cbCalc').checked,
+                    cbCert: document.getElementById('cbCert').checked,
+                    yearCert: document.getElementById('yearCert').value,
+                    cbMark: document.getElementById('cbMark').checked,
+                    yearMark: document.getElementById('yearMark').value,
+                    agencyName: document.getElementById('agencyName').value,
+                    licenseNo: document.getElementById('licenseNo').value,
+                    regNo: document.getElementById('regNo').value
+                },
+                summary: {},
+                editors: {},
+                sigImages: sigImagesData,
+                grids: gridData
+            };
+
+            document.querySelectorAll('#summary-page-data input.val-input').forEach(input => {
+                data.summary[input.id] = input.value;
+            });
+            data.summary['central_type'] = document.getElementById('central_type').value;
+
+            for(let i = 1; i <= 7; i++) {
+                if(editors['editor' + i]) {
+                    data.editors['editor' + i] = editors['editor' + i].getContents();
+                }
+            }
+
+            [8, 9].forEach(id => {
+                data.grids[id].fontFamily = document.getElementById(`fontFamilySelect${id}`).value;
+                data.grids[id].fontSize = document.getElementById(`fontSizeInput${id}`).value;
+                data.grids[id].fontColor = document.getElementById(`fontColorInput${id}`).value;
+                data.grids[id].fontBold = document.getElementById(`fontBoldInput${id}`).checked;
+                data.grids[id].fontItalic = document.getElementById(`fontItalicInput${id}`).checked;
+            });
+
+            const dataStr = JSON.stringify(data);
+            const blob = new Blob([dataStr], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `綠建築空調節能計算書_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if(data.cover) {
+                        document.getElementById('coverTitle1').value = data.cover.coverTitle1 || '';
+                        document.getElementById('coverTitle2').value = data.cover.coverTitle2 || '';
+                        document.getElementById('buildingType').value = data.cover.buildingType || 'BC 類';
+                        document.getElementById('cbHdc').checked = data.cover.cbHdc || false;
+                        document.getElementById('cbCalc').checked = data.cover.cbCalc || false;
+                        document.getElementById('cbCert').checked = data.cover.cbCert || false;
+                        document.getElementById('yearCert').value = data.cover.yearCert || '2023';
+                        document.getElementById('cbMark').checked = data.cover.cbMark || false;
+                        document.getElementById('yearMark').value = data.cover.yearMark || '2023';
+                        document.getElementById('agencyName').value = data.cover.agencyName || '';
+                        document.getElementById('licenseNo').value = data.cover.licenseNo || '';
+                        document.getElementById('regNo').value = data.cover.regNo || '';
+                    }
+
+                    if(data.summary) {
+                        for(const key in data.summary) {
+                            const el = document.getElementById(key);
+                            if(el) el.value = data.summary[key];
+                        }
+                        const el = document.getElementById('central_type');
+                        if(el) el.dispatchEvent(new Event('input'));
+                    }
+
+                    if(data.editors) {
+                        for(let i = 1; i <= 7; i++) {
+                            if(data.editors['editor' + i] && editors['editor' + i]) {
+                                editors['editor' + i].setContents(data.editors['editor' + i]);
+                            }
+                        }
+                    }
+
+                    if(data.sigImages) {
+                        sigImagesData = data.sigImages;
+                        renderSigImages();
+                    }
+
+                    if(data.grids) {
+                        [8, 9].forEach(id => {
+                            if(data.grids[id]) {
+                                gridData[id] = data.grids[id];
+                                document.getElementById(`rowInput${id}`).value = gridData[id].rows;
+                                document.getElementById(`colInput${id}`).value = gridData[id].cols;
+                                
+                                document.getElementById(`fontFamilySelect${id}`).value = gridData[id].fontFamily || "'Microsoft JhengHei'";
+                                document.getElementById(`fontSizeInput${id}`).value = gridData[id].fontSize || 12;
+                                document.getElementById(`fontColorInput${id}`).value = gridData[id].fontColor || "#000000";
+                                document.getElementById(`fontBoldInput${id}`).checked = gridData[id].fontBold || false;
+                                document.getElementById(`fontItalicInput${id}`).checked = gridData[id].fontItalic || false;
+                                
+                                renderPages(id);
+                            }
+                        });
+                    }
+
+                    alert('資料匯入成功！');
+                } catch (err) {
+                    console.error(err);
+                    alert('匯入失敗：檔案格式不正確。');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ================= 預覽與排版 =================
+        let isPreview = false;
+        function togglePreview() {
+            isPreview = !isPreview;
+            const btn = document.getElementById('previewBtn');
+            const editSection = document.getElementById('edit-section');
+            const previewSection = document.getElementById('preview-section');
+            
+            if (isPreview) {
+                btn.innerHTML = "✏️ 返回編輯";
+                btn.classList.replace('btn-warning', 'btn-primary');
+                editSection.style.display = 'none';
+                previewSection.style.display = 'block';
+                generatePaginationAndTOC();
+            } else {
+                btn.innerHTML = "👁️ 預覽 / 自動排版";
+                btn.classList.replace('btn-primary', 'btn-warning');
+                editSection.style.display = 'block';
+                previewSection.style.display = 'none';
+            }
+        }
+
+        function generatePaginationAndTOC() {
+            // 複製封面
+            const coverClone = document.getElementById('cover-page-data').cloneNode(true);
+            coverClone.querySelectorAll('input.title-input').forEach(input => {
+                const div = document.createElement('div'); div.className = 'text-center fw-bold mb-3'; div.style.fontSize = '2.5rem'; div.innerText = input.value;
+                input.parentNode.replaceChild(div, input);
+            });
+            coverClone.querySelectorAll('input.year-input, .signature-table input[type="text"]').forEach(input => {
+                const span = document.createElement('span'); span.className = 'fw-bold fs-5 mx-1'; span.innerText = input.value;
+                input.parentNode.replaceChild(span, input);
+            });
+            const select = coverClone.querySelector('select');
+            if(select) {
+                const span = document.createElement('span'); span.className = 'fw-bold fs-5'; span.innerText = select.options[select.selectedIndex].text;
+                select.parentNode.replaceChild(span, select);
+            }
+            document.getElementById('preview-cover').innerHTML = ''; document.getElementById('preview-cover').appendChild(coverClone);
+
+            // 複製總表
+            const summaryClone = document.getElementById('summary-page-data').cloneNode(true);
+            summaryClone.querySelectorAll('input[type="text"]').forEach(input => {
+                const span = document.createElement('span'); span.className = 'fw-bold mx-1'; span.style.color = input.classList.contains('text-dark') ? 'black' : 'red'; span.innerText = input.value;
+                input.parentNode.replaceChild(span, input);
+            });
+            document.getElementById('preview-summary').innerHTML = ''; document.getElementById('preview-summary').appendChild(summaryClone);
+
+            // 合併編輯器內容
+            let combinedHTML = '';
+            for(let i = 1; i <= 7; i++) {
+                combinedHTML += `<h2 class="section-title toc-marker" data-title="${sectionTitles[i-1]}">${sectionTitles[i-1]}</h2>`;
+                if(editors['editor' + i]) combinedHTML += editors['editor' + i].getContents();
+            }
+
+            const tempDiv = document.createElement('div'); tempDiv.innerHTML = combinedHTML;
+            const previewContent = document.getElementById('preview-content'); previewContent.innerHTML = '';
+            const tocContainer = document.getElementById('toc-container'); tocContainer.innerHTML = '';
+            
+            let currentPageNum = 1;
+            let currentPage = createNewPage(currentPageNum);
+            let contentArea = currentPage.querySelector('.page-content-area');
+            previewContent.appendChild(currentPage);
+
+            Array.from(tempDiv.children).forEach(el => {
+                contentArea.appendChild(el.cloneNode(true));
+                if (contentArea.scrollHeight > contentArea.clientHeight) {
+                    contentArea.removeChild(contentArea.lastChild);
+                    currentPageNum++;
+                    currentPage = createNewPage(currentPageNum);
+                    contentArea = currentPage.querySelector('.page-content-area');
+                    previewContent.appendChild(currentPage);
+                    contentArea.appendChild(el.cloneNode(true));
+                }
+                if (contentArea.lastChild && contentArea.lastChild.classList && contentArea.lastChild.classList.contains('toc-marker')) {
+                    const tocItem = document.createElement('div'); tocItem.className = 'toc-item';
+                    tocItem.innerHTML = `<span>${contentArea.lastChild.getAttribute('data-title')}</span><span class="dots"></span><span>${currentPageNum}</span>`;
+                    tocContainer.appendChild(tocItem);
+                }
+            });
+
+            // 處理第8項與第9項圖片網格
+            const gridSections =[
+                { id: 8, title: '8、登錄證書' },
+                { id: 9, title: '9、竣工相片' }
+            ];
+
+            gridSections.forEach(section => {
+                const imageGridPages = document.querySelectorAll(`#imageGridContainer${section.id} .image-grid-page`);
+                if (imageGridPages.length > 0) {
+                    const tocItem = document.createElement('div'); tocItem.className = 'toc-item';
+                    tocItem.innerHTML = `<span>${section.title}</span><span class="dots"></span><span>${currentPageNum + 1}</span>`;
+                    tocContainer.appendChild(tocItem);
+
+                    imageGridPages.forEach((gridPage, index) => {
+                        currentPageNum++;
+                        const clonedGridPage = gridPage.cloneNode(true);
+                        clonedGridPage.querySelectorAll('.cell-actions, .cell-add-btn').forEach(el => el.remove());
+                        
+                        clonedGridPage.querySelectorAll('input[type="text"]').forEach(input => {
+                            input.setAttribute('readonly', true);
+                        });
+
+                        const container = document.getElementById(`imageGridContainer${section.id}`);
+                        clonedGridPage.style.setProperty('--grid-font-family', container.style.getPropertyValue('--grid-font-family'));
+                        clonedGridPage.style.setProperty('--grid-font-size', container.style.getPropertyValue('--grid-font-size'));
+                        clonedGridPage.style.setProperty('--grid-font-color', container.style.getPropertyValue('--grid-font-color'));
+                        clonedGridPage.style.setProperty('--grid-font-weight', container.style.getPropertyValue('--grid-font-weight'));
+                        clonedGridPage.style.setProperty('--grid-font-style', container.style.getPropertyValue('--grid-font-style'));
+
+                        if (index === 0) {
+                            const title = document.createElement('h2'); title.className = 'section-title'; title.innerText = section.title;
+                            title.style.position = 'absolute'; title.style.top = '10mm'; title.style.left = '15mm'; title.style.zIndex = '10';
+                            title.style.margin = '0';
+                            title.style.width = 'calc(100% - 30mm)';
+                            clonedGridPage.appendChild(title); 
+                            clonedGridPage.style.paddingTop = '30mm';
+                        }
+                        const footer = document.createElement('div'); footer.className = 'page-footer'; footer.innerText = `空調節能計算書-${currentPageNum}`;
+                        clonedGridPage.appendChild(footer);
+                        previewContent.appendChild(clonedGridPage);
+                    });
+                }
+            });
+        }
+
+        function createNewPage(pageNum) {
+            const page = document.createElement('div'); page.className = 'a4-page';
+            const contentArea = document.createElement('div'); contentArea.className = 'page-content-area';
+            const footer = document.createElement('div'); footer.className = 'page-footer'; footer.innerText = `空調節能計算書-${pageNum}`;
+            page.appendChild(contentArea); page.appendChild(footer);
+            return page;
+        }
+    </script>
+</body>
+</html>
